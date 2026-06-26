@@ -1,0 +1,139 @@
+version: '3.9'
+
+services:
+  # ─── Database Services ──────────────────────
+  mongodb:
+    image: mongo:7
+    container_name: ipl-nexus-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: ipl_nexus
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ipl-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: ipl-nexus-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ipl-network
+
+  # ─── Application Services ──────────────────
+  backend:
+    build: ./backend
+    container_name: ipl-nexus-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/ipl_nexus
+      - DATABASE_NAME=ipl_nexus
+      - JWT_SECRET=${JWT_SECRET:-ipl-nexus-super-secret-jwt-key-2025}
+      - JWT_ALGORITHM=HS256
+      - JWT_EXPIRATION_MINUTES=1440
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ipl-network
+
+  ml-service:
+    build: ./ml_service
+    container_name: ipl-nexus-ml
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/ipl_nexus
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    volumes:
+      - ml_models:/app/saved_models
+    networks:
+      - ipl-network
+
+  ai-service:
+    build: ./ai_service
+    container_name: ipl-nexus-ai
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/ipl_nexus
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - ipl-network
+
+  frontend:
+    build: ./frontend
+    container_name: ipl-nexus-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - ipl-network
+
+  # ─── ML Operations ─────────────────────────
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.16.0
+    container_name: ipl-nexus-mlflow
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:///mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    volumes:
+      - mlflow_data:/mlflow
+    networks:
+      - ipl-network
+
+volumes:
+  mongodb_data:
+    driver: local
+  redis_data:
+    driver: local
+  ml_models:
+    driver: local
+  mlflow_data:
+    driver: local
+
+networks:
+  ipl-network:
+    driver: bridge

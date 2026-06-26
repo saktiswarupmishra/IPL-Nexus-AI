@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Node
+node_modules/
+.next/
+
+# Environment
+.env
+.env.local
+
+# Data
+data/raw/*.csv
+data/processed/*.csv
+data/vectors/*.faiss
+
+# ML
+ml-service/saved_models/*.pkl
+ml-service/saved_models/*.joblib
+mlruns/
+mlflow.db
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
