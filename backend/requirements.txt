@@ -7,6 +7,7 @@ passlib[bcrypt]==1.7.4
 python-multipart==0.0.17
 pydantic==2.10.3
 pydantic-settings==2.7.0
+email-validator==2.1.0
 python-dotenv==1.0.1
 redis==5.2.1
 pandas==2.2.3
