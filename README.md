@@ -1,4 +1,4 @@
-<![CDATA[<div align="center">
+<div align="center">
 
 # 🏏 IPL Nexus — Intelligence Hub
 
@@ -590,4 +590,4 @@ Made with ❤️ by [Sakti Swarup Mishra](https://github.com/saktiswarupmishra)
 [![GitHub stars](https://img.shields.io/github/stars/saktiswarupmishra/IPL-Nexus-AI?style=social)](https://github.com/saktiswarupmishra/IPL-Nexus-AI)
 
 </div>
-]]>
+
