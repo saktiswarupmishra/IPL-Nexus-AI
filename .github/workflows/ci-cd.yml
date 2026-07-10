@@ -92,6 +92,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false
       matrix:
         service: [backend, frontend, ml_service, ai_service]
     steps:

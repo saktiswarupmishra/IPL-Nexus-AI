@@ -22,8 +22,8 @@ data/processed/*.csv
 data/vectors/*.faiss
 
 # ML
-ml-service/saved_models/*.pkl
-ml-service/saved_models/*.joblib
+ml_service/saved_models/*.pkl
+ml_service/saved_models/*.joblib
 mlruns/
 mlflow.db
 
